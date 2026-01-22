@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Verificar método de pago</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    margin:0;
+    height:100vh;
+    background: radial-gradient(circle at top, #0f2027, #000);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+}
+
+/* TITULO RGB */
+.rgb-title{
+    position:absolute;
+    top:40px;
+    font-size:48px;
+    font-weight:900;
+    letter-spacing:6px;
+    background:linear-gradient(90deg,#ff004c,#ffe600,#00ffd5,#5c6bff,#ff00ff);
+    background-size:300% 300%;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:rgb 4s linear infinite;
+}
+
+@keyframes rgb{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.wrapper{
+    width:420px;
+    background:rgba(15,15,15,.95);
+    padding:26px;
+    border-radius:18px;
+    box-shadow:0 0 40px rgba(0,0,0,.9);
+}
+
+.card{
+    background:linear-gradient(135deg,#111,#000);
+    border:1px solid #d4af37;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:22px;
+    position:relative;
+}
+
+.card-chip{
+    width:42px;
+    height:30px;
+    background:#d4af37;
+    border-radius:6px;
+}
+
+.card-type{
+    position:absolute;
+    top:18px;
+    right:20px;
+}
+
+.card-number{
+    margin:20px 0 12px;
+    letter-spacing:3px;
+}
+
+.card-footer{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    opacity:.85;
+}
+
+.label{font-size:13px;margin-bottom:6px;}
+
+input, select{
+    width:100%;
+    padding:13px;
+    margin-bottom:14px;
+    border-radius:10px;
+    border:none;
+    background:#1c1c1c;
+    color:#fff;
+}
+
+.row{display:flex;gap:12px;}
+
+.total{
+    display:flex;
+    justify-content:space-between;
+    padding:14px;
+    border:1px solid #d4af37;
+    border-radius:12px;
+    margin:10px 0 16px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#d4af37;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.error{
+    color:#ff4d4d;
+    font-size:13px;
+    text-align:center;
+    display:none;
+    margin-bottom:10px;
+}
+
+.visa{color:#1a4fff}
+.mastercard{color:#ff6a00}
+.amex{color:#00d9ff}
+</style>
+</head>
+
+<body>
+
+<div class="rgb-title">XAXAX</div>
+
+<div class="wrapper">
+<h2>Verificar método de pago</h2>
+
+<div class="card">
+    <div class="card-chip"></div>
+    <div class="card-type" id="cardType">CARD</div>
+    <div class="card-number" id="cardVisual">•••• •••• •••• ••••</div>
+    <div class="card-footer">
+        <span id="nameVisual">NOMBRE Y APELLIDO</span>
+        <span id="dateVisual">MM/AA</span>
+    </div>
+</div>
+
+<div class="label">Número de tarjeta</div>
+<input id="cardInput" placeholder="1234 5678 9012 3456">
+
+<div class="label">Nombre del titular</div>
+<input id="nameInput" placeholder="Nombre y apellido">
+
+<div class="row">
+    <select id="month"><option>MM</option></select>
+    <select id="year"><option>AA</option></select>
+</div>
+
+<div class="error" id="errorMsg">Completa correctamente todos los campos</div>
+
+<div class="total">
+    <span>Total a pagar</span>
+    <strong>$150.000 COP</strong>
+</div>
+
+<button id="payBtn" disabled>Pagar $150.000 COP</button>
+</div>
+
+<script>
+const cardInput = document.getElementById("cardInput");
+const cardVisual = document.getElementById("cardVisual");
+const cardType = document.getElementById("cardType");
+const nameInput = document.getElementById("nameInput");
+const nameVisual = document.getElementById("nameVisual");
+const month = document.getElementById("month");
+const year = document.getElementById("year");
+const dateVisual = document.getElementById("dateVisual");
+const payBtn = document.getElementById("payBtn");
+const errorMsg = document.getElementById("errorMsg");
+
+let maxDigits = 16;
+
+/* TARJETA */
+cardInput.addEventListener("input",()=>{
+    let v = cardInput.value.replace(/\D/g,"");
+
+    if(/^3[47]/.test(v)){
+        maxDigits = 15;
+        cardType.textContent="AMEX";
+        cardType.className="card-type amex";
+    }else if(/^4/.test(v)){
+        maxDigits = 16;
+        cardType.textContent="VISA";
+        cardType.className="card-type visa";
+    }else if(/^5[1-5]/.test(v)){
+        maxDigits = 16;
+        cardType.textContent="MASTERCARD";
+        cardType.className="card-type mastercard";
+    }else{
+        cardType.textContent="CARD";
+        cardType.className="card-type";
+    }
+
+    v = v.slice(0,maxDigits);
+    cardInput.value = v.replace(/(.{4})/g,"$1 ").trim();
+    cardVisual.textContent = cardInput.value || "•••• •••• •••• ••••";
+    validate();
+});
+
+/* NOMBRE */
+nameInput.addEventListener("input",()=>{
+    if(nameInput.value.trim()===""){
+        nameVisual.textContent="NOMBRE Y APELLIDO";
+    }else{
+        nameVisual.textContent=nameInput.value.toUpperCase();
+    }
+    validate();
+});
+
+/* MESES */
+for(let i=1;i<=12;i++){
+    month.innerHTML += `<option>${i.toString().padStart(2,"0")}</option>`;
+}
+
+/* AÑOS */
+const y = new Date().getFullYear()%100;
+for(let i=y;i<=y+10;i++){
+    year.innerHTML += `<option>${i}</option>`;
+}
+
+month.addEventListener("change",updateDate);
+year.addEventListener("change",updateDate);
+
+function updateDate(){
+    dateVisual.textContent = `${month.value}/${year.value}`;
+    validate();
+}
+
+/* VALIDACION */
+function validate(){
+    const digits = cardInput.value.replace(/\D/g,"").length;
+    if(
+        digits === maxDigits &&
+        nameInput.value.trim() !== "" &&
+        month.value !== "MM" &&
+        year.value !== "AA"
+    ){
+        payBtn.disabled = false;
+        errorMsg.style.display="none";
+    }else{
+        payBtn.disabled = true;
+    }
+}
+
+/* BOTON */
+payBtn.addEventListener("click",()=>{
+    payBtn.textContent="Procesando pago...";
+    payBtn.disabled=true;
+
+    setTimeout(()=>{
+        payBtn.textContent="Pago simulado ✔️";
+    },2000);
+});
+</script>
+
+</body>
+</html>
